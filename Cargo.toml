@@ -2,7 +2,7 @@
 name = "cronferry"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.94.1"
+rust-version = "1.100.0"
 default-run = "cronferry"
 description = "Distributed HTTP cron scheduler backed by PostgreSQL"
 license = "Apache-2.0"
@@ -43,7 +43,9 @@ sqlx = { version = "0.9.1", default-features = false, features = [
   "json",
 ] }
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
-xxhash-rust = { version = "0.8.21", default-features = false, features = ["xxh64"] }
+xxhash-rust = { version = "0.8.21", default-features = false, features = [
+  "xxh64",
+] }
 tokio = { version = "1.54.2", features = [
   "macros",
   "net",
