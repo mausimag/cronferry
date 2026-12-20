@@ -1,0 +1,85 @@
+[package]
+name = "cronferry"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94.1"
+default-run = "cronferry"
+description = "Distributed HTTP cron scheduler backed by PostgreSQL"
+license = "Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/mausimag/cronferry"
+
+[dependencies]
+axum = "0.8.9"
+croner = { version = "5.1.0", features = ["jiff"] }
+jiff = { version = "1.0.1", features = ["tzdb-bundle-always"] }
+dotenvy = "0.15.7"
+opentelemetry = { version = "0.33.1", default-features = false, features = [
+  "trace",
+] }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = [
+  "metrics",
+  "trace",
+  "http-proto",
+  "reqwest-blocking-client",
+  "reqwest-rustls",
+] }
+opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio", "metrics"] }
+reqwest = { version = "0.13.5", default-features = false, features = [
+  "rustls",
+] }
+chrono = { version = "0.4", features = ["serde"] }
+ipnet = "2.12.3"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+sqlx = { version = "0.9.1", default-features = false, features = [
+  "postgres",
+  "runtime-tokio",
+  "tls-rustls-aws-lc-rs",
+  "migrate",
+  "macros",
+  "uuid",
+  "chrono",
+  "json",
+] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+xxhash-rust = { version = "0.8.21", default-features = false, features = ["xxh64"] }
+tokio = { version = "1.54.2", features = [
+  "macros",
+  "net",
+  "rt-multi-thread",
+  "signal",
+  "sync",
+  "time",
+] }
+tracing = "0.1"
+tracing-opentelemetry = { version = "0.34.0", default-features = false }
+tracing-subscriber = { version = "0.3.24", features = [
+  "env-filter",
+  "fmt",
+  "json",
+] }
+
+utoipa = { version = "6.0.0", features = ["axum_extras", "chrono", "uuid"] }
+utoipa-axum = "0.3.0"
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
+
+[features]
+bench-support = []
+
+[[bench]]
+name = "scheduler"
+harness = false
+required-features = ["bench-support"]
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false, features = [
+  "cargo_bench_support",
+] }
+tower = { version = "0.5.3", features = ["util"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

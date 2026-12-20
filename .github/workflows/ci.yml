@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: docker.io/library/postgres:18.7-trixie@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+        env:
+          POSTGRES_USER: cronferry
+          POSTGRES_PASSWORD: cronferry
+          POSTGRES_DB: cronferry
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cronferry -d cronferry"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://cronferry:cronferry@127.0.0.1:5432/cronferry
+      API_KEY: integration-test-key-at-least-32-characters
+      SQLX_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - name: Check documentation
+        run: make docs
+      - name: Run tests
+        run: cargo test --locked --all-targets -- --test-threads=1
+      - name: Apply migrations
+        run: cargo run --locked --bin cronferry -- migrate
+      - name: Install SQLx CLI
+        run: cargo install sqlx-cli --version 0.9.1 --no-default-features --features rustls,postgres
+      - name: Check SQLx metadata
+        run: make sqlx-prepare-check
+  container-multiarch:
+    name: Container (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+            cache: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            cache: arm64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build native image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          push: false
+          load: true
+          tags: cronferry:ci
+          cache-from: type=gha,scope=cronferry-${{ matrix.cache }}
+          cache-to: type=gha,scope=cronferry-${{ matrix.cache }},mode=max
+      - name: Smoke-test the image
+        run: docker run --rm --read-only --cap-drop=ALL cronferry:ci --help
