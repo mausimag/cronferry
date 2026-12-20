@@ -153,7 +153,13 @@ async fn serve() -> Result<(), Box<dyn Error>> {
         tracing::error!(%error, "Executor task failed");
     }
 
-    pool.close().await;
+    // A cancelled request can leave SQLx waiting for a blocked query before rollback.
+    if tokio::time::timeout(Duration::from_secs(2), pool.close())
+        .await
+        .is_err()
+    {
+        tracing::warn!("Database pool did not close within two seconds of shutdown");
+    }
     telemetry.shutdown();
 
     if let Some(result) = result {

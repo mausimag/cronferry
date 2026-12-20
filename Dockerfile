@@ -9,6 +9,7 @@ RUN apt-get update \
 COPY Cargo.toml Cargo.lock README.md build.rs ./
 COPY .sqlx ./.sqlx
 COPY src ./src
+COPY benches/scheduler.rs ./benches/scheduler.rs
 COPY migrations ./migrations
 ENV SQLX_OFFLINE=true
 

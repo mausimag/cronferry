@@ -3,9 +3,9 @@
 [![CI](https://github.com/mausimag/cronferry/actions/workflows/ci.yml/badge.svg)](https://github.com/mausimag/cronferry/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**An HTTP cron scheduler written in Rust, coordinated through PostgreSQL.**
+**CronFerry is a self-hosted HTTP cron scheduler built with Rust and PostgreSQL.**
 
-Use CronFerry to call an API on a schedule: refresh a cache, send a report, or run maintenance tasks. Create and manage jobs through HTTP. Run one replica or several; PostgreSQL stores jobs and executions, elects one scheduler master, and coordinates renewable execution leases.
+Originally created as a learning project to explore scheduling, concurrency, leader election, fault tolerance, and reliable HTTP delivery, it aims to provide a simple and practical solution for recurring HTTP jobs with minimal infrastructure.
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [API](docs/api.md) · [Configuration](docs/operations.md)
 
