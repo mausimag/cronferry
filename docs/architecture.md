@@ -33,6 +33,8 @@ The snapshot transaction reads the configuration version and all enabled, non-de
 
 ## Cron parsing and deterministic H
 
+Google’s SRE chapter [Distributed Periodic Scheduling](https://sre.google/sre-book/distributed-periodic-scheduling/) inspired CronFerry’s use of hashing to spread jobs across a time window. For example, `H * * * * *` assigns each job a stable second within every minute based on its UUID.
+
 One shared parser and resolver serves API validation, API `resolved_schedule`, and scheduling. Five fields mean zero seconds followed by minute, hour, day of month, month, and day of week. Six fields are second, minute, hour, day of month, month, and day of week. Other field counts, unsupported placeholder forms, impossible calendars, and unknown IANA zones are rejected. Cron evaluation uses `jiff` time zones: a nonexistent spring-forward local time moves to the next valid instant, and an ambiguous fall-back local time runs once at the first matching instant. Logical occurrence times are stored in UTC.
 
 Uppercase `H` is accepted only as a whole field in seconds, minutes, and hours. `H/5`, ranges or lists containing `H`, lowercase `h`, and `H` in calendar fields are rejected. `H` resolves with standard XXH64 over the 16 raw UUID bytes in canonical order using fixed seeds `0`, `1`, and `2` for seconds, minutes, and hours, reduced modulo `60`, `60`, and `24` respectively. Field meaning determines the seed even in five-field syntax, where the first two fields are minutes and hours. A new job generates its real UUID v7 before resolution; edits reuse the existing ID. The original expression is stored and `resolved_schedule` preserves the field count.
